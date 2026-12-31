@@ -34,3 +34,26 @@ The tap follows the server's cursor even after a short page. HTTP errors, incomp
 ## Test locally
 
 From this checkout, run `python -m pip install -e . pytest` and `python -m pytest -q`. The unit tests use simulated responses. The MIT license covers the connector code only.
+
+## Load the US sample into DuckDB with dlt
+
+From a checkout of this repository, run the following in a virtual environment.
+
+```sh
+python -m pip install . 'dlt[duckdb]'
+tap-thejobsapi > jobs.jsonl && python examples/sample_to_duckdb.py jobs.jsonl
+```
+
+The [example](examples/sample_to_duckdb.py) prints a count of jobs and distinct employer names. It merges into `jobs_demo.duckdb` using country and job ID. Loading the same export again updates matching rows. Within one file, the last record for each key wins. The table accumulates observations across days, so its count can exceed the current sample size.
+
+To inspect the results, open the database in DuckDB and run
+
+```sql
+SELECT organization, count(*) AS sampled_jobs
+FROM hiring.sample_jobs
+GROUP BY organization
+ORDER BY sampled_jobs DESC, organization
+LIMIT 10;
+```
+
+Keep the export and database local. The example accepts only the sample stream. It was tested with dlt 1.34.0 and DuckDB 2.0.1.
