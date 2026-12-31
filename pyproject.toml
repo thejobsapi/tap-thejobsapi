@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tap-thejobsapi"
+version = "0.1.0"
+description = "Load employer job postings from The Jobs API with Singer and Meltano"
+requires-python = ">=3.11"
+dependencies = ["singer-sdk>=0.55,<0.56", "requests>=2.32,<3"]
+readme = "README.md"
+license = "MIT"
+
+[project.scripts]
+tap-thejobsapi = "tap_thejobsapi:cli"
+
+[project.urls]
+Documentation = "https://thejobsapi.com/docs/jobs"
+
+[tool.setuptools]
+py-modules = ["tap_thejobsapi"]
